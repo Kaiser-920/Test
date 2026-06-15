@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kōgai no Zetsubō — Dossier Villain</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blood: #C0392B;
+    --blood-dark: #7B1010;
+    --blood-dim: #3D0A0A;
+    --ink: #0A0A0F;
+    --ink-mid: #141420;
+    --ink-light: #1E1E2E;
+    --parchment: #E8E0D0;
+    --parchment-dim: #9A9080;
+    --slate: #2A2A3A;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* Blood drip — signature element */
+  .blood-line {
+    position: fixed;
+    left: 32px;
+    top: 0;
+    width: 2px;
+    height: 0;
+    background: var(--blood);
+    z-index: 100;
+    transition: height 0.1s linear;
+  }
+  .blood-line::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: -4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: var(--blood);
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; right: 0;
+    z-index: 200;
+    padding: 1.5rem 2.5rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+  }
+  nav a {
+    color: var(--parchment-dim);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    transition: color .2s;
+  }
+  nav a:hover { color: var(--blood); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 6rem 5rem 7rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 40%, #2A0A0A 0%, var(--ink) 65%);
+    z-index: 0;
+  }
+  .hero-number {
+    position: absolute;
+    top: 50%;
+    right: -2rem;
+    transform: translateY(-50%);
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18rem, 30vw, 28rem);
+    font-weight: 900;
+    color: var(--blood-dim);
+    line-height: 1;
+    user-select: none;
+    z-index: 0;
+    letter-spacing: -0.05em;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--blood);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    font-weight: 900;
+    line-height: 1.0;
+    color: var(--parchment);
+    margin-bottom: .5rem;
+    letter-spacing: -.02em;
+  }
+  .hero-kanji {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.2rem, 2.5vw, 2rem);
+    font-weight: 400;
+    color: var(--blood);
+    letter-spacing: .1em;
+    margin-bottom: 2rem;
+  }
+  .hero-desc {
+    max-width: 520px;
+    font-size: 15px;
+    color: var(--parchment-dim);
+    line-height: 1.8;
+    margin-bottom: 3rem;
+  }
+  .hero-tags { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tag {
+    padding: 5px 14px;
+    border: 1px solid;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    border-radius: 2px;
+  }
+  .tag-red { border-color: var(--blood); color: var(--blood); }
+  .tag-dim { border-color: #444; color: var(--parchment-dim); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    right: 2.5rem;
+    z-index: 1;
+    font-size: 11px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--parchment-dim);
+    writing-mode: vertical-rl;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .scroll-hint::before {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 40px;
+    background: var(--blood);
+    animation: grow 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes grow { from { height: 20px; } to { height: 50px; } }
+
+  /* Sections */
+  section {
+    padding: 6rem 7rem;
+    position: relative;
+  }
+  section:nth-child(even) { background: var(--ink-mid); }
+
+  .section-eyebrow {
+    font-size: 10px;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--blood);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-eyebrow::after {
+    content: '';
+    flex: 1;
+    max-width: 60px;
+    height: 1px;
+    background: var(--blood-dark);
+  }
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 700;
+    color: var(--parchment);
+    margin-bottom: 2.5rem;
+    line-height: 1.2;
+  }
+
+  /* Traits grid */
+  .traits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5px;
+    background: var(--blood-dark);
+    border: 1.5px solid var(--blood-dark);
+  }
+  .trait-card {
+    background: var(--ink-light);
+    padding: 2rem;
+    transition: background .2s;
+  }
+  .trait-card:hover { background: var(--slate); }
+  .trait-num {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--blood-dark);
+    line-height: 1;
+    margin-bottom: .75rem;
+  }
+  .trait-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--parchment);
+    margin-bottom: .5rem;
+    letter-spacing: .05em;
+  }
+  .trait-body { font-size: 13px; color: var(--parchment-dim); line-height: 1.65; }
+
+  /* Alter section */
+  .alter-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  .alter-name-big {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 900;
+    color: var(--blood);
+    line-height: 1.1;
+    margin-bottom: .5rem;
+  }
+  .alter-jp {
+    font-size: 13px;
+    color: var(--parchment-dim);
+    letter-spacing: .1em;
+    margin-bottom: 1.5rem;
+  }
+  .alter-desc { font-size: 15px; color: var(--parchment-dim); line-height: 1.8; margin-bottom: 2rem; }
+  .forms-list { list-style: none; display: flex; flex-direction: column; gap: 1px; background: var(--blood-dark); }
+  .forms-list li {
+    background: var(--ink-light);
+    padding: 1rem 1.25rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    transition: background .2s;
+  }
+  .forms-list li:hover { background: var(--slate); }
+  .form-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blood);
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+  .form-title { font-size: 13px; font-weight: 600; color: var(--parchment); margin-bottom: 3px; }
+  .form-body { font-size: 12px; color: var(--parchment-dim); line-height: 1.6; }
+
+  .alter-condition {
+    background: var(--blood-dim);
+    border-left: 3px solid var(--blood);
+    padding: 1.25rem 1.5rem;
+    border-radius: 0;
+    margin-top: 1.5rem;
+    font-size: 13px;
+    color: #d9a0a0;
+    line-height: 1.7;
+  }
+  .alter-condition strong { color: var(--parchment); font-weight: 600; }
+
+  /* Stats */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    background: var(--blood-dark);
+    border: 1.5px solid var(--blood-dark);
+    margin-top: 2rem;
+  }
+  .stat-cell {
+    background: var(--ink-light);
+    padding: 1.5rem;
+  }
+  .stat-label { font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--parchment-dim); margin-bottom: .75rem; font-weight: 500; }
+  .stat-bar-wrap { height: 3px; background: var(--slate); margin-bottom: .5rem; }
+  .stat-bar { height: 3px; background: var(--blood); transition: width 1s ease; }
+  .stat-value { font-family: 'Cinzel', serif; font-size: 1.4rem; font-weight: 700; color: var(--parchment); }
+
+  /* Psychology */
+  .psych-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5px;
+    background: var(--blood-dark);
+    border: 1.5px solid var(--blood-dark);
+  }
+  .psych-card {
+    background: var(--ink-light);
+    padding: 2rem;
+  }
+  .psych-icon {
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--blood);
+    font-weight: 600;
+    margin-bottom: .75rem;
+  }
+  .psych-title { font-size: 15px; font-weight: 600; color: var(--parchment); margin-bottom: .5rem; }
+  .psych-body { font-size: 13px; color: var(--parchment-dim); line-height: 1.65; }
+
+  /* Physical */
+  .physical-block {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .physical-silhouette {
+    aspect-ratio: 2/3;
+    background: var(--ink-light);
+    border: 1.5px solid var(--blood-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .silhouette-svg { width: 60%; opacity: .15; }
+  .scar-lines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 18px,
+      #7B1010 18px,
+      #7B1010 18.5px
+    );
+    opacity: .12;
+  }
+  .physical-label {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--blood);
+    white-space: nowrap;
+  }
+  .physical-details { display: flex; flex-direction: column; gap: 1rem; }
+  .detail-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--slate);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-key { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--blood); font-weight: 600; padding-top: 2px; }
+  .detail-val { font-size: 14px; color: var(--parchment-dim); line-height: 1.65; }
+
+  /* Quote finale */
+  .quote-section {
+    padding: 6rem 7rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background: var(--blood-dim);
+    position: relative;
+    overflow: hidden;
+  }
+  .quote-bg-text {
+    position: absolute;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(6rem, 14vw, 12rem);
+    font-weight: 900;
+    color: #1A0505;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    user-select: none;
+    letter-spacing: -.05em;
+  }
+  .quote-text {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+    font-weight: 400;
+    color: var(--parchment);
+    line-height: 1.6;
+    max-width: 700px;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 1.5rem;
+  }
+  .quote-attr { font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--blood); position: relative; z-index: 1; }
+
+  /* Footer */
+  footer {
+    padding: 2rem 7rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--slate);
+    font-size: 11px;
+    color: var(--parchment-dim);
+    letter-spacing: .08em;
+  }
+  footer span { font-family: 'Cinzel', serif; color: var(--blood); }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .hero { padding: 0 2rem 4rem 4rem; }
+    section { padding: 4rem 2rem; }
+    .alter-wrap { grid-template-columns: 1fr; }
+    .physical-block { grid-template-columns: 1fr; }
+    .quote-section { padding: 4rem 2rem; }
+    footer { padding: 1.5rem 2rem; flex-direction: column; gap: .5rem; }
+    nav { gap: 1.2rem; padding: 1rem 1.5rem; }
+    .blood-line { left: 14px; }
+    .hero-number { font-size: 10rem; right: -1rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .scroll-hint::before { animation: none; height: 30px; }
+    .blood-line { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blood-line" id="bloodLine"></div>
+
+<nav>
+  <a href="#personnalite">Personnalité</a>
+  <a href="#alter">Alter</a>
+  <a href="#psychologie">Psychologie</a>
+  <a href="#physique">Physique</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-number">血</div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Dossier Villain · My Hero Academia</p>
+    <h1 class="hero-title">Kōgai no<br>Zetsubō</h1>
+    <p class="hero-kanji">業火の絶望</p>
+    <p class="hero-desc">Le Désespoir des Cendres. Ancien cobaye de la League of Villains. Sadique, lucide, et terriblement patient — du moins jusqu'à ce que l'ennui l'emporte.</p>
+    <div class="hero-tags">
+      <span class="tag tag-red">Sadique</span>
+      <span class="tag tag-red">Instable</span>
+      <span class="tag tag-dim">Sang Souverain</span>
+      <span class="tag tag-dim">Ex-cobaye</span>
+    </div>
+  </div>
+  <div class="scroll-hint">Défiler</div>
+</section>
+
+<!-- PERSONNALITÉ -->
+<section id="personnalite">
+  <div class="section-eyebrow">01 — Personnalité</div>
+  <h2 class="section-title reveal">Trois traits. Une contradiction.</h2>
+  <div class="traits-grid reveal">
+    <div class="trait-card">
+      <div class="trait-num">I</div>
+      <div class="trait-name">Jouissance du chaos</div>
+      <div class="trait-body">Il ne détruit pas par nécessité — il détruit parce que le désordre lui procure une jouissance physique. Chaque cri est une musique qu'il compose en temps réel.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-num">II</div>
+      <div class="trait-name">Lucidité froide</div>
+      <div class="trait-body">Sa folie est calculée. Il peut passer de l'hystérie au silence absolu en une seconde. C'est précisément dans ce silence qu'il est le plus dangereux.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-num">III</div>
+      <div class="trait-name">Mépris ontologique</div>
+      <div class="trait-body">Il ne hait pas les humains — il les trouve sans intérêt. Les héros l'amusent. Les innocents le laissent indifférent… jusqu'à ce que l'ennui l'emporte.</div>
+    </div>
+  </div>
+
+  <div class="alter-condition reveal" style="margin-top: 2rem;">
+    <strong>Contradiction interne —</strong> Il prêche le nihilisme absolu, mais cherche désespérément quelqu'un capable de lui tenir tête. S'il ne trouve pas cet adversaire digne, il s'autodétruira. Sa philosophie et son besoin profond se déchirent en silence.
+  </div>
+
+  <div class="stats-row reveal">
+    <div class="stat-cell">
+      <div class="stat-label">Cruauté</div>
+      <div class="stat-bar-wrap"><div class="stat-bar" style="width:95%"></div></div>
+      <div class="stat-value">S</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">Intelligence tactique</div>
+      <div class="stat-bar-wrap"><div class="stat-bar" style="width:85%"></div></div>
+      <div class="stat-value">A+</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">Stabilité mentale</div>
+      <div class="stat-bar-wrap"><div class="stat-bar" style="width:25%"></div></div>
+      <div class="stat-value">D</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-label">Dangerosité globale</div>
+      <div class="stat-bar-wrap"><div class="stat-bar" style="width:92%"></div></div>
+      <div class="stat-value">S</div>
+    </div>
+  </div>
+</section>
+
+<!-- ALTER -->
+<section id="alter" style="background: var(--ink-mid);">
+  <div class="section-eyebrow">02 — Alter</div>
+  <div class="alter-wrap">
+    <div class="reveal">
+      <h2 class="alter-name-big">Sang<br>Souverain</h2>
+      <p class="alter-jp">血の支配 · Chi no Shihai</p>
+      <p class="alter-desc">Dès qu'une goutte de sang quitte un corps et entre en contact avec l'air libre, il en prend le contrôle total. Il peut le solidifier, le propulser, le chauffer jusqu'à ébullition ou le figer en lames tranchantes. Il ne crée pas de sang — il règne sur celui qui coule déjà.</p>
+      <div class="alter-condition">
+        <strong>Condition d'activation —</strong> Le sang doit être exposé à l'air. Tant qu'il reste dans les veines, Kōgai n'a aucune prise. Il doit provoquer une blessure — même minime — pour initier le combat. C'est pourquoi il commence <em>toujours</em> par blesser. Jamais par tuer.
+      </div>
+    </div>
+    <div class="reveal">
+      <ul class="forms-list">
+        <li>
+          <div class="form-dot"></div>
+          <div>
+            <div class="form-title">Lames de sang</div>
+            <div class="form-body">Solidifie le sang en projectiles ou en lames cristallisées d'une dureté proche de l'os. Précision chirurgicale à courte portée. Utilisé pour ouvrir des blessures initiales.</div>
+          </div>
+        </li>
+        <li>
+          <div class="form-dot"></div>
+          <div>
+            <div class="form-title">Filaments puppetiers</div>
+            <div class="form-body">Si du sang ennemi s'est répandu au sol ou en suspension, il peut en faire des fils qui tirent les membres comme des marionnettes. Paralysie partielle ou contrôle forcé du mouvement.</div>
+          </div>
+        </li>
+        <li>
+          <div class="form-dot"></div>
+          <div>
+            <div class="form-title">Sang en ébullition</div>
+            <div class="form-body">Chauffe instantanément le sang en suspension pour créer une brûlure interne ou une explosion de vapeur. Sa forme préférée. La plus douloureuse, et la plus lente à vouloir.</div>
+          </div>
+        </li>
+        <li>
+          <div class="form-dot"></div>
+          <div>
+            <div class="form-title">Son propre sang</div>
+            <div class="form-body">Il s'entaille volontairement pour générer son propre matériau de combat. Il le fait lentement, avec soin, toujours en regardant l'adversaire dans les yeux. Les cicatrices sur ses avant-bras en témoignent.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="alter-condition" style="margin-top: 1px; border-left-color: #555; background: var(--slate);">
+        <strong>Boucle perverse —</strong> Chaque blessure infligée à l'adversaire augmente la puissance de Kōgai dans ce combat. Plus l'ennemi saigne, plus il est fort. Un héros offensif est sa proie idéale. Un héros défensif sans blessure est sa seule vraie faiblesse.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PSYCHOLOGIE -->
+<section id="psychologie">
+  <div class="section-eyebrow">03 — Psychologie</div>
+  <h2 class="section-title reveal">Ce qui le meut. Ce qui le brise.</h2>
+  <div class="psych-grid reveal">
+    <div class="psych-card">
+      <div class="psych-icon">Émotion dominante</div>
+      <div class="psych-title">L'ennui</div>
+      <div class="psych-body">L'ennui est son carburant et sa torture. Face à un adversaire médiocre, il devient cruel et expéditif. Face à quelqu'un d'intéressant, il ralentit, joue, savoure — et devient infiniment plus dangereux.</div>
+    </div>
+    <div class="psych-card">
+      <div class="psych-icon">Peur principale</div>
+      <div class="psych-title">L'insignifiance</div>
+      <div class="psych-body">Il ne craint pas la mort. Il craint de mourir sans que personne ne l'ait vraiment <em>vu</em>. L'oubli est le seul ennemi qu'il ne peut pas dissoudre, la seule défaite qui l'obsède en secret.</div>
+    </div>
+    <div class="psych-card">
+      <div class="psych-icon">Objectif affiché</div>
+      <div class="psych-title">Effacer le système des héros</div>
+      <div class="psych-body">Il veut prouver que l'ordre héroïque est une illusion fragile. Pas pour un idéal — pour le plaisir de regarder quelque chose de prétendu solide s'effondrer.</div>
+    </div>
+    <div class="psych-card">
+      <div class="psych-icon">Raison profonde</div>
+      <div class="psych-title">Être enfin réel</div>
+      <div class="psych-body">Cobaye ignoré, numéro dans un dossier. Il veut que le monde sache son nom et tremble. La destruction est sa façon d'exister, de prouver qu'il occupe un espace dans la réalité.</div>
+    </div>
+    <div class="psych-card">
+      <div class="psych-icon">Limite morale absolue</div>
+      <div class="psych-title">Ne jamais tuer sans regarder</div>
+      <div class="psych-body">Pas par pitié — par règle personnelle. Tuer à distance ou dans le dos lui semble vulgaire. Chaque mort doit être un moment partagé. Cette règle peut être exploitée.</div>
+    </div>
+    <div class="psych-card">
+      <div class="psych-icon">Faiblesse exploitable</div>
+      <div class="psych-title">Le besoin d'être regardé</div>
+      <div class="psych-body">Le priver d'audience — ignorer ses monologues, feindre l'indifférence totale — le déstabilise profondément. Il peut perdre le contrôle de son Alter sous le coup de la rage d'être ignoré.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PHYSIQUE -->
+<section id="physique" style="background: var(--ink-mid);">
+  <div class="section-eyebrow">04 — Physique &amp; Présence</div>
+  <h2 class="section-title reveal">Ce que les yeux voient avant que l'esprit comprenne.</h2>
+  <div class="physical-block reveal">
+    <div class="physical-silhouette">
+      <div class="scar-lines"></div>
+      <svg class="silhouette-svg" viewBox="0 0 100 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="22" rx="14" ry="16" fill="#C0392B"/>
+        <rect x="36" y="38" width="28" height="70" rx="4" fill="#C0392B"/>
+        <rect x="14" y="40" width="20" height="55" rx="4" fill="#C0392B"/>
+        <rect x="66" y="40" width="20" height="55" rx="4" fill="#C0392B"/>
+        <rect x="34" y="108" width="13" height="75" rx="4" fill="#C0392B"/>
+        <rect x="53" y="108" width="13" height="75" rx="4" fill="#C0392B"/>
+        <line x1="14" y1="70" x2="34" y2="74" stroke="#7B1010" stroke-width="1.5"/>
+        <line x1="66" y1="70" x2="86" y2="74" stroke="#7B1010" stroke-width="1.5"/>
+      </svg>
+      <div class="physical-label">Silhouette — Grande, effilée</div>
+    </div>
+    <div class="physical-details">
+      <div class="detail-row">
+        <div class="detail-key">Morphologie</div>
+        <div class="detail-val">Grand, effilé, presque squelettique. Une présence qui occupe l'espace non par la masse, mais par l'immobilité.</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-key">Peau</div>
+        <div class="detail-val">Parsemée de fines fissures grises aux articulations — séquelles permanentes des expérimentations subies. Il ne les cache pas.</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-key">Avant-bras</div>
+        <div class="detail-val">Couverts de fines cicatrices parallèles, traces de ses propres entailles d'entraînement. Il les montre comme d'autres montrent des tatouages.</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-key">Regard</div>
+        <div class="detail-val">Pâle, presque incolore. Fixe sans cligner. Donne l'impression d'observer quelque chose légèrement derrière ce qu'il regarde.</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-key">Déplacement</div>
+        <div class="detail-val">Trop lentement. Comme s'il avait tout son temps. Parce que, à ses yeux, c'est toujours le cas.</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-key">Symbole</div>
+        <div class="detail-val">La mante religieuse. Le verre. L'entropie. Beau, fragile en apparence, et léthal dans son immobilité.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-section">
+  <div class="quote-bg-text">血</div>
+  <p class="quote-text">"Tu saignes.<br>Merci.<br>C'est tout ce dont j'avais besoin."</p>
+  <p class="quote-attr">— Kōgai no Zetsubō, en combat</p>
+</div>
+
+<footer>
+  <div>Dossier Villain · My Hero Academia Fan Content</div>
+  <div><span>業火の絶望</span> — Le Désespoir des Cendres</div>
+</footer>
+
+<script>
+  const bloodLine = document.getElementById('bloodLine');
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.body.scrollHeight - window.innerHeight;
+    const pct = scrolled / total;
+    bloodLine.style.height = (pct * 100) + 'vh';
+  });
+
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
